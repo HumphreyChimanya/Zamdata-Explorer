@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0E5A47">
+  <meta name="theme-color" content="#0B1F33">
   <title>ZamData Explorer</title>
   <link rel="icon" href="/static/favicon.svg">
   <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/static/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/fonts/fonts.css">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/vendor/chart.umd.min.js" defer></script>
@@ -18,30 +18,32 @@
   <div class="shell">
     <aside class="sidebar" aria-label="Main">
       <a class="wordmark" href="#/" aria-label="ZamData Explorer, overview">
-        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#0E5A47"/><rect x="6" y="15" width="4" height="7" rx="1" fill="#F5F7F6"/><rect x="12" y="10" width="4" height="12" rx="1" fill="#F5F7F6"/><rect x="18" y="6" width="4" height="16" rx="1" fill="#D58A55"/></svg>
-        <span>ZamData <b>Explorer</b></span>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1F5FAD"/><rect x="6.5" y="15" width="3.5" height="7" rx="1" fill="#FFFFFF"/><rect x="12.25" y="10" width="3.5" height="12" rx="1" fill="#FFFFFF"/><rect x="18" y="6" width="3.5" height="16" rx="1" fill="#F0913F"/></svg>
+        <span class="wordmark-text"><b>ZamData</b><small>Economic indicators</small></span>
       </a>
+      <p class="nav-label">Menu</p>
       <nav id="nav" aria-label="Pages"></nav>
       <div class="sidebar-foot">
-        <a href="/docs" target="_blank" rel="noopener">API reference</a>
+        <p class="status"><i aria-hidden="true"></i><span id="status">Connecting</span></p>
         <p id="meta"></p>
+        <a href="/docs" target="_blank" rel="noopener">API reference</a>
       </div>
     </aside>
 
     <div class="main">
       <header class="pagebar">
         <div class="pagebar-title">
+          <p class="crumb">ZamData Explorer</p>
           <h1 id="page-title">Overview</h1>
           <p id="page-sub"></p>
         </div>
         <form class="filters" id="filters" aria-label="Filters" onsubmit="return false" hidden></form>
       </header>
-      <div id="demo-banner" class="demo" hidden>
-        Demonstration data. These are synthetic test figures, not official statistics.
-        Load bulletins from <a href="https://www.zamstats.gov.zm" target="_blank" rel="noopener">zamstats.gov.zm</a> to replace them.
-      </div>
       <main id="content" tabindex="-1"></main>
-      <footer class="footer">Unofficial project. Official statistics are published by the Zambia Statistics Agency.</footer>
+      <footer class="footer">
+        <span>Figures are taken from Zambia Statistics Agency monthly bulletins.</span>
+        <span>Independent project, not affiliated with ZamStats.</span>
+      </footer>
     </div>
   </div>
 </body>

@@ -1,9 +1,12 @@
 // Shared helpers: fetching, DOM building, formatting, charts.
 
+// Chart palette. Keys are semantic roles used by the views:
+// malachite = primary series, copper = secondary/alert, slate = tertiary,
+// verdigris = positive, red = negative, amber = caution, mist = reference lines.
 export const C = {
-  ink: "#16211E", ink2: "#4A5A55", ink3: "#7A8A85", rule: "#E3E8E6",
-  malachite: "#0E5A47", verdigris: "#4E9E8E", copper: "#B5602A", slate: "#4A6178",
-  mist: "#BAC7C2", red: "#B3261E", amber: "#9A6A00",
+  ink: "#0F172A", ink2: "#475569", ink3: "#64748B", rule: "#EEF2F6",
+  malachite: "#1F5FAD", verdigris: "#14917A", copper: "#E07B24", slate: "#7C8BA1",
+  mist: "#B6C2D2", red: "#D14343", amber: "#C68A0A",
 };
 
 export const INDICATOR_LABEL = {
@@ -56,6 +59,20 @@ export const svgEl = (tag, attrs = {}) => {
   return n;
 };
 
+const ICON_PATHS = {
+  download: "M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14",
+  arrow: "M5 12h14m0 0l-5-5m5 5l-5 5",
+};
+/** Small stroked icon (download, arrow). */
+export function icon(name) {
+  const svg = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "icon" });
+  svg.append(svgEl("path", { d: ICON_PATHS[name] }));
+  return svg;
+}
+
+/** Link styled as a quiet button that leads to another page. */
+export const pageLink = (href, label) => el("a", { class: "btn", href }, label, icon("arrow"));
+
 // ---- formatting ---------------------------------------------------------------------
 const dateOf = p => { const [y, m] = p.split("-").map(Number); return new Date(y, m - 1, 1); };
 export const monthShort = p => dateOf(p).toLocaleString("en-GB", { month: "short", year: "numeric" });
@@ -75,9 +92,9 @@ export function changeCell(diff, { goodWhenUp = false, unit = "pts" } = {}) {
 }
 
 // Sequential copper scale for "higher is worse" values (inflation).
-const SCALE = ["#F6E9DF", "#EDCDB4", "#DFA67F", "#C97C4C", "#A85A27", "#7C3F17"];
+const SCALE = ["#FDF1E6", "#FAD7B5", "#F4B27A", "#E88B45", "#C96A22", "#984C14"];
 export function heatColor(v, min, max) {
-  if (v == null) return { bg: "#EEF1F0", fg: C.ink3 };
+  if (v == null) return { bg: "#F1F4F8", fg: C.ink3 };
   const t = max === min ? 0.5 : (v - min) / (max - min);
   const i = Math.min(SCALE.length - 1, Math.max(0, Math.floor(t * SCALE.length)));
   return { bg: SCALE[i], fg: i >= 3 ? "#fff" : C.ink };
@@ -91,21 +108,31 @@ export function setupCharts() {
   const d = Chart.defaults;
   d.font.family = '"Plex", "IBM Plex Sans", system-ui, sans-serif';
   d.font.size = 12;
-  d.color = C.ink2;
+  d.color = C.ink3;
   d.borderColor = C.rule;
+  d.scale.grid.color = C.rule;
+  d.scale.border.display = false;
+  d.scale.ticks.padding = 6;
   d.maintainAspectRatio = false;
   d.animation.duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400;
-  d.plugins.legend.align = "start";
-  d.plugins.legend.labels.boxWidth = 10;
-  d.plugins.legend.labels.boxHeight = 10;
-  d.plugins.tooltip.backgroundColor = C.ink;
-  d.plugins.tooltip.padding = 10;
-  d.plugins.tooltip.cornerRadius = 6;
+  d.plugins.legend.align = "end";
+  d.plugins.legend.labels.usePointStyle = true;
+  d.plugins.legend.labels.pointStyle = "circle";
+  d.plugins.legend.labels.boxWidth = 7;
+  d.plugins.legend.labels.boxHeight = 7;
+  d.plugins.legend.labels.padding = 16;
+  d.plugins.legend.labels.color = C.ink2;
+  d.plugins.tooltip.backgroundColor = "#0B1F33";
+  d.plugins.tooltip.padding = 12;
+  d.plugins.tooltip.cornerRadius = 8;
+  d.plugins.tooltip.boxPadding = 4;
+  d.plugins.tooltip.usePointStyle = true;
   d.plugins.tooltip.titleFont = { weight: "600" };
-  d.elements.line.borderWidth = 2.25;
+  d.elements.line.borderWidth = 2.5;
+  d.elements.line.borderCapStyle = "round";
   d.elements.point.radius = 0;
   d.elements.point.hoverRadius = 5;
-  d.elements.bar.borderRadius = 3;
+  d.elements.bar.borderRadius = 4;
   // Text labels beside points: set dataset.pointLabels = ["Lusaka", ...] (and optional pointLabelAlign: "left"|"right").
   Chart.register({ id: "pointLabels", afterDatasetsDraw(chart) {
     const { ctx } = chart;
@@ -167,10 +194,10 @@ export function makeChart(canvas, config) {
 export function chartPanel({ title, note, height = 300, filename = "chart", extra }) {
   const canvas = el("canvas", { role: "img", "aria-label": title });
   let chart = null;
-  const download = el("button", { class: "linkbtn", type: "button", onclick: () => {
+  const download = el("button", { class: "iconbtn", type: "button", title: "Download as PNG", "aria-label": `Download ${title} as PNG`, onclick: () => {
     if (!chart) return;
     el("a", { href: chart.toBase64Image("image/png", 1), download: `${filename}.png` }).click();
-  } }, "Download PNG");
+  } }, icon("download"));
   const panel = el("section", { class: "panel" },
     el("header", { class: "panel-head" },
       el("div", {}, el("h3", {}, title), note ? el("p", { class: "panel-note" }, note) : null),

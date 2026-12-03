@@ -1,4 +1,4 @@
-import { C, chartPanel, el, getJSON, monthLong, monthName, monthShort, plural, svgEl } from "../lib.js";
+import { C, chartPanel, el, pageLink, getJSON, monthLong, monthName, monthShort, plural, svgEl } from "../lib.js";
 import { tileMap } from "./provinces.js";
 
 const SPECS = [
@@ -9,12 +9,14 @@ const SPECS = [
 ];
 
 function sparkline(values, color) {
-  const w = 110, h = 30, pad = 3;
+  const w = 160, h = 40, pad = 4;
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
   const pts = values.map((v, i) => [pad + (i * (w - pad * 2)) / Math.max(1, values.length - 1), h - pad - ((v - min) / span) * (h - pad * 2)]);
   const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, "aria-hidden": "true" });
+  const area = [`${pts[0][0]},${h}`, ...pts.map(p => p.join(",")), `${pts.at(-1)[0]},${h}`].join(" ");
+  svg.append(svgEl("polygon", { points: area, fill: color, opacity: "0.08" }));
   svg.append(svgEl("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: color,
-    "stroke-width": "1.75", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }));
   const [lx, ly] = pts.at(-1);
   svg.append(svgEl("circle", { cx: lx, cy: ly, r: "2.75", fill: color }));
   return svg;
@@ -40,34 +42,36 @@ export default async function overview({ state }) {
     food && nonfood ? `Food inflation is ${food.value.toFixed(1)}% and non-food ${nonfood.value.toFixed(1)}%.` : "",
   ].join(" ");
 
-  const rows = SPECS.map(([code, name, color, page]) => {
+  const cards = SPECS.map(([code, name, color, page]) => {
     const s = by[code], d = s.data;
     if (!d.length) return null;
     const l = d.at(-1), p = d.at(-2);
     const ch = p ? +(l.value - p.value).toFixed(1) : 0;
     const good = code === "trade_balance" ? ch >= 0 : ch <= 0;
     const val = s.unit === "percent" ? `${l.value.toFixed(1)}%` : `K${l.value.toFixed(1)} bn`;
-    return el("tr", {},
-      el("td", { class: "name" }, el("a", { href: `#/${page}` }, name)),
-      el("td", { class: "spark" }, sparkline(d.slice(-12).map(x => x.value), color)),
-      el("td", { class: "val" }, val),
-      el("td", { class: `chg ${ch === 0 ? "flat" : good ? "good" : "bad"}` },
-        ch === 0 ? "No change" : `${ch > 0 ? "▲" : "▼"} ${Math.abs(ch).toFixed(1)}${s.unit === "percent" ? " pts" : " bn"}`));
+    return el("a", { class: "kpi", href: `#/${page}` },
+      el("span", { class: "kpi-label" }, name),
+      el("span", { class: "kpi-row" },
+        el("b", { class: "kpi-value" }, val),
+        el("span", { class: `delta ${ch === 0 ? "flat" : good ? "good" : "bad"}` },
+          ch === 0 ? "0.0" : `${ch > 0 ? "▲" : "▼"} ${Math.abs(ch).toFixed(1)}${s.unit === "percent" ? " pts" : " bn"}`)),
+      el("span", { class: "kpi-spark" }, sparkline(d.slice(-12).map(x => x.value), color)),
+      el("span", { class: "kpi-sub" }, p ? `vs ${monthShort(p.period)}` : monthShort(l.period)));
   });
 
-  const hero = el("section", { class: "hero" },
-    el("div", { class: "hero-lead" },
-      el("p", { class: "dateline" }, `Monthly bulletin for ${monthLong(last.period)}`),
-      el("h2", { class: "headline" }, `Annual inflation ${verb}`,
-        el("span", { class: "figure" }, last.value.toFixed(1), el("small", {}, "%")), `in ${monthLong(last.period)}`),
+  const hero = el("section", { class: "summary" },
+    el("div", { class: "summary-text" },
+      el("p", { class: "eyebrow" }, `${monthLong(last.period)} bulletin`),
+      el("h2", { class: "headline" }, `Annual inflation ${verb} `, el("span", { class: "figure" }, `${last.value.toFixed(1)}%`)),
       el("p", { class: "standfirst" }, standfirst)),
-    el("div", { class: "hero-side" },
-      el("table", { class: "indicators", "aria-label": "Latest indicators" }, el("tbody", {}, rows)),
-      el("p", { class: "note" }, "Figures as published in Zambia Statistics Agency monthly bulletins.")));
+    el("dl", { class: "summary-facts" },
+      el("div", {}, el("dt", {}, "Latest month"), el("dd", {}, monthLong(last.period))),
+      el("div", {}, el("dt", {}, "Bulletins"), el("dd", {}, docs.length)),
+      el("div", {}, el("dt", {}, "Figures"), el("dd", {}, state.meta.observations))));
 
   // Trend panel
   const trend = chartPanel({ title: "Inflation, last twelve months", note: "Annual rates, national", height: 260, filename: "inflation_12_months",
-    extra: el("a", { class: "linkbtn", href: "#/inflation" }, "Open Inflation") });
+    extra: pageLink("#/inflation", "Details") });
   const last12 = annual.slice(-12);
   const align = s => last12.map(a => s.data.find(d => d.period === a.period)?.value ?? null);
   trend.set({ type: "line", data: { labels: last12.map(d => monthShort(d.period)), datasets: [
@@ -82,13 +86,13 @@ export default async function overview({ state }) {
   const provPanel = el("section", { class: "panel" },
     el("header", { class: "panel-head" },
       el("div", {}, el("h3", {}, "Provinces"), el("p", { class: "panel-note" }, prov.period ? `Annual inflation, ${monthLong(prov.period)}` : "")),
-      el("div", { class: "panel-actions" }, el("a", { class: "linkbtn", href: "#/provinces" }, "Open Provinces"))),
+      el("div", { class: "panel-actions" }, pageLink("#/provinces", "Details"))),
     tileMap(prov.data, prov.national, { compact: true, onSelect: g => (location.hash = `#/provinces?province=${encodeURIComponent(g)}`) }));
 
   // Trade panel
   const bal = by.trade_balance.data.slice(-12);
   const trade = chartPanel({ title: "Trade balance", note: "K billion, surplus above zero", height: 220, filename: "trade_balance",
-    extra: el("a", { class: "linkbtn", href: "#/trade" }, "Open Trade") });
+    extra: pageLink("#/trade", "Details") });
   trade.set({ type: "bar", data: { labels: bal.map(d => monthShort(d.period)), datasets: [{ label: "Balance",
     data: bal.map(d => d.value), backgroundColor: bal.map(d => d.value >= 0 ? C.verdigris : C.red), barPercentage: 0.7 }] },
     options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` K${c.parsed.y.toFixed(1)} bn` } } },
@@ -99,7 +103,7 @@ export default async function overview({ state }) {
   const latestDoc = docs[0];
   const qualityPanel = el("section", { class: "panel" },
     el("header", { class: "panel-head" }, el("div", {}, el("h3", {}, "Data checks")),
-      el("div", { class: "panel-actions" }, el("a", { class: "linkbtn", href: "#/quality" }, "Open Data quality"))),
+      el("div", { class: "panel-actions" }, pageLink("#/quality", "Details"))),
     el("ul", { class: "checklist" },
       el("li", { class: "ok" }, `${plural(docs.length, "bulletin")} read, ${plural(state.meta.observations, "figure")} stored with their source page`),
       el("li", { class: n("error") ? "bad" : "ok" }, `${plural(n("error"), "value")} rejected as impossible`),
@@ -110,6 +114,7 @@ export default async function overview({ state }) {
 
   return [
     hero,
+    el("div", { class: "kpis" }, cards),
     el("div", { class: "grid grid-2-1" }, trend.panel, provPanel),
     el("div", { class: "grid grid-2-1" }, trade.panel, qualityPanel),
   ];

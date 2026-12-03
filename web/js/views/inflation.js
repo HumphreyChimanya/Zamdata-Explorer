@@ -1,4 +1,4 @@
-import { C, chartPanel, el, figures, fmtPts, getJSON, monthLong, monthShort, qs, source, table } from "../lib.js";
+import { icon, C, chartPanel, el, figures, fmtPts, getJSON, monthLong, monthShort, qs, source, table } from "../lib.js";
 
 const NATIONAL_SERIES = [
   ["cpi_annual", "Annual", C.malachite],
@@ -58,7 +58,7 @@ export default async function inflation({ state, params, navigate }) {
   trend.set({ type: "line", data: { labels: periods.map(monthShort), datasets },
     options: { interaction: { mode: "index", intersect: false },
       scales: { y: { ticks: { callback: v => `${v}%` } }, x: { grid: { display: false } } },
-      plugins: { tooltip: { callbacks: {
+      plugins: { legend: { display: !national }, tooltip: { callbacks: {
         label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? "no figure" : c.parsed.y.toFixed(1) + "%"}`,
         footer: items => { const p = periods[items[0].dataIndex]; const s = valueAt(national ? annual : areaAnnual, p)?.source; return s ? `Source: ${source(s)}` : ""; },
       } } } } });
@@ -83,7 +83,7 @@ export default async function inflation({ state, params, navigate }) {
   const scatter = chartPanel({ title: "Food against non-food inflation", height: 240, filename: "food_vs_nonfood",
     note: "Each point is a month, darker is more recent. Above the diagonal, food prices rose faster." });
   const axisLo = Math.floor(Math.min(...pairs.flatMap(d => [d.x, d.y]))), axisHi = Math.ceil(Math.max(...pairs.flatMap(d => [d.x, d.y])));
-  const shade = i => { const t = pairs.length > 1 ? i / (pairs.length - 1) : 1; return `rgba(14,90,71,${(0.25 + 0.75 * t).toFixed(2)})`; };
+  const shade = i => { const t = pairs.length > 1 ? i / (pairs.length - 1) : 1; return `rgba(31,95,173,${(0.25 + 0.75 * t).toFixed(2)})`; };
   scatter.set({ type: "scatter", data: { datasets: [
     { label: "Months", data: pairs.map(d => ({ x: d.x, y: d.y })), backgroundColor: pairs.map((_, i) => shade(i)), pointRadius: 5, pointHoverRadius: 7,
       pointLabels: pairs.map((d, i) => (i === 0 || i === pairs.length - 1 ? monthShort(d.p) : "")) },
@@ -112,7 +112,7 @@ export default async function inflation({ state, params, navigate }) {
     national ? el("div", { class: "grid grid-3" }, mom.panel, gap.panel, scatter.panel) : null,
     el("section", { class: "panel" },
       el("header", { class: "panel-head" }, el("div", {}, el("h3", {}, "Figures"), el("p", { class: "panel-note" }, "Each figure links back to the bulletin page it was read from")),
-        el("div", { class: "panel-actions" }, el("a", { class: "linkbtn", href: exportHref }, "Download CSV"))),
+        el("div", { class: "panel-actions" }, el("a", { class: "btn", href: exportHref }, icon("download"), "Download CSV"))),
       table({ columns, rows, className: "flush" })),
   ];
 }

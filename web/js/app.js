@@ -86,7 +86,7 @@ function renderFilters(page) {
     parts.push(el("label", { class: "filter" }, el("span", {}, "Area"), geo));
   }
   if (page.filters.includes("range") && (state.from !== state.periods[0] || state.to !== state.periods.at(-1) || state.geo !== "Zambia")) {
-    parts.push(el("button", { type: "button", class: "linkbtn reset", onclick: () =>
+    parts.push(el("button", { type: "button", class: "btn reset", onclick: () =>
       navigate(page.path, { from: state.periods[0], to: state.periods.at(-1), geo: "Zambia" }) }, "Reset"));
   }
   form.replaceChildren(...parts);
@@ -133,9 +133,10 @@ async function main() {
   const [meta, periods] = await Promise.all([getJSON("/api/meta"), getJSON("/api/periods")]);
   state.meta = meta;
   state.periods = periods;
-  document.getElementById("demo-banner").hidden = !meta.demo_documents;
+  document.getElementById("status").textContent =
+    meta.latest_period ? `Data to ${monthShort(meta.latest_period)}` : "No data loaded";
   document.getElementById("meta").textContent =
-    `${plural(meta.documents, "bulletin")} loaded, ${plural(meta.observations, "figure")}. Version ${meta.version}.`;
+    `${plural(meta.documents, "bulletin")} · ${plural(meta.observations, "figure")} · v${meta.version}`;
   if (!periods.length) {
     document.getElementById("content").replaceChildren(el("div", { class: "notice" },
       "No bulletins loaded yet. Run python -m zamdata.ingest \"data/raw/*.pdf\" and refresh."));

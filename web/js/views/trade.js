@@ -1,4 +1,4 @@
-import { C, chartPanel, el, figures, getJSON, monthLong, monthShort, qs, source, table } from "../lib.js";
+import { icon, C, chartPanel, el, figures, getJSON, monthLong, monthShort, qs, source, table } from "../lib.js";
 
 export default async function trade({ state }) {
   const range = { start: state.from, end: state.to };
@@ -58,7 +58,7 @@ export default async function trade({ state }) {
     el("div", { class: "grid grid-1-1" }, cum.panel, ratio.panel),
     el("section", { class: "panel" },
       el("header", { class: "panel-head" }, el("div", {}, el("h3", {}, "Monthly figures")),
-        el("div", { class: "panel-actions" }, el("a", { class: "linkbtn", href: exportHref }, "Download CSV"))),
+        el("div", { class: "panel-actions" }, el("a", { class: "btn", href: exportHref }, icon("download"), "Download CSV"))),
       table({ className: "flush", rows, columns: [
         { label: "Month", render: r => monthLong(r.p) },
         { label: "Exports", num: true, render: r => k(r.e) },

@@ -37,7 +37,7 @@ export function renderVerdict(v) {
   if (v.source) {
     const q = v.source.snippet ? v.source.snippet.charAt(0).toUpperCase() + v.source.snippet.slice(1) : null;
     box.append(el("p", { class: "verdict-source" },
-      `Source: ${v.source.document}, page ${v.source.page}${v.is_demo ? " (demonstration data)" : ""}`, q ? el("q", {}, q) : null));
+      `Source: ${v.source.document}, page ${v.source.page}`, q ? el("q", {}, q) : null));
   }
   return box;
 }
@@ -53,16 +53,16 @@ export default async function check() {
   const historyBox = el("div");
 
   const drawHistory = () => {
-    historyBox.replaceChildren(history.length ? el("section", { class: "panel" },
+    historyBox.replaceChildren(...(history.length ? [el("section", { class: "panel" },
       el("header", { class: "panel-head" }, el("div", {}, el("h3", {}, "Your recent checks"), el("p", { class: "panel-note" }, "Kept in this browser only")),
-        el("div", { class: "panel-actions" }, el("button", { type: "button", class: "linkbtn", onclick: () => { history = []; saveHistory(history); drawHistory(); } }, "Clear"))),
+        el("div", { class: "panel-actions" }, el("button", { type: "button", class: "btn", onclick: () => { history = []; saveHistory(history); drawHistory(); } }, "Clear"))),
       el("div", { class: "table-wrap flush" }, el("table", { class: "data" },
         el("thead", {}, el("tr", {}, el("th", {}, "Claim"), el("th", {}, "Result"), el("th", { class: "num" }, "Published"), el("th", {}, "Source"))),
         el("tbody", {}, history.map(h => el("tr", {},
           el("td", {}, el("button", { type: "button", class: "linkbtn", onclick: () => { input.value = h.claim; form.requestSubmit(); } }, h.claim)),
           el("td", { class: `result-${h.kind}` }, SHORT[h.kind] || h.kind),
           el("td", { class: "num" }, h.published ?? "–"),
-          el("td", { class: "src" }, h.source ?? ""))))))) : null);
+          el("td", { class: "src" }, h.source ?? "")))))))] : []));
   };
 
   const form = el("form", { id: "verify-form", onsubmit: async e => {

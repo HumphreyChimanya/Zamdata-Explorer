@@ -1,4 +1,4 @@
-import { INDICATOR_LABEL, downloadText, el, fmtValue, getJSON, monthLong, monthShort, plural, qs, source, table } from "../lib.js";
+import { icon, INDICATOR_LABEL, downloadText, el, fmtValue, getJSON, monthLong, monthShort, plural, qs, source, table } from "../lib.js";
 
 const PROVINCIAL = new Set(["cpi_annual"]); // indicators published by province
 
@@ -44,7 +44,7 @@ export default async function explorer({ state, params, navigate }) {
     el("label", { class: "filter" }, el("span", {}, "To"), periodSel(to, "to")));
 
   const provincialOnly = selInd.length && selInd.every(c => !PROVINCIAL.has(c)) && selGeo.some(g => g !== "Zambia");
-  const copy = el("button", { type: "button", class: "linkbtn", onclick: async e => {
+  const copy = el("button", { type: "button", class: "btn", onclick: async e => {
     try { await navigator.clipboard.writeText(apiUrl); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select and copy"; }
   } }, "Copy");
 
@@ -53,8 +53,8 @@ export default async function explorer({ state, params, navigate }) {
       el("div", {}, el("h3", {}, plural(rows.length, "figure")),
         el("p", { class: "panel-note" }, `${monthShort(from)} to ${monthShort(to)}`)),
       el("div", { class: "panel-actions" },
-        el("a", { class: "linkbtn", href: `/api/observations?${qs({ ...query, format: "csv" })}` }, "Download CSV"),
-        el("button", { type: "button", class: "linkbtn", onclick: () => downloadText(JSON.stringify(rows, null, 2), "zamdata_observations.json", "application/json") }, "Download JSON"))),
+        el("a", { class: "btn", href: `/api/observations?${qs({ ...query, format: "csv" })}` }, icon("download"), "Download CSV"),
+        el("button", { type: "button", class: "btn", onclick: () => downloadText(JSON.stringify(rows, null, 2), "zamdata_observations.json", "application/json") }, icon("download"), "Download JSON"))),
     el("div", { class: "apiline" }, el("span", {}, "API"), el("code", {}, apiPath), copy),
     provincialOnly ? el("p", { class: "notice" }, "Only annual inflation is published by province. Other indicators show national figures only.") : null,
     table({ className: "flush tall", rows, empty: "Choose at least one indicator and one area.", columns: [
