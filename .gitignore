@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+.pytest_cache/
+data/zamdata.sqlite
+data/raw/*.pdf
+!data/raw/.gitkeep
+# Downloaded by scripts/fetch_assets.py
+web/vendor/chart.umd.min.js
+web/vendor/chart.js.LICENSE.md
+web/fonts/*.woff2
+web/fonts/OFL-LICENSE.txt
+docs/*.png
