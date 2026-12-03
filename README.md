@@ -35,11 +35,27 @@ inflation (10 provinces); exports, imports, trade balance.
 ## The dashboard
 
 Eight pages, with period and area filters kept in the web address so any view can be bookmarked or shared.
-Every chart can be downloaded as a PNG and every table as CSV.
+Every chart can be downloaded as a PNG (the download icon on each card) and every table as CSV.
+
+### Look and layout
+
+- **Navy sidebar** with the page list and a status line showing the latest month loaded,
+  the number of bulletins and figures, and a link to the API reference. On narrow screens
+  it becomes a scrolling top bar.
+- **White page header** with the page title, the selected period and the filters (From, To, Area).
+- **Card layout** on a light grey background: KPI cards, chart cards and table cards with
+  consistent headers and quiet bordered buttons (Details, Download CSV, Download JSON).
+- **One palette across all charts:** blue for the main series, copper for the second,
+  slate grey for the third, teal for positive values and red for negative ones. Change badges
+  are green when a move is good (lower inflation, larger surplus) and red when it is bad.
+- **IBM Plex Sans** throughout, with tabular figures so numbers line up in tables.
+
+The palette is defined once in two places: CSS variables at the top of `web/style.css`
+and the `C` object in `web/js/lib.js` (used by the charts).
 
 | Page | What it answers | Charts |
 |---|---|---|
-| Overview | What did the latest bulletin say? | Briefing headline, sparklines, line chart, province tile map, bar chart, check summary |
+| Overview | What did the latest bulletin say? | Summary card with the headline rate, four KPI cards with sparklines and change badges, twelve-month line chart, province tile map, trade balance bars, data checks |
 | Inflation | How have prices moved, nationally or in one province? | Multi-series line (toggle annual, food, non-food), province against national, month-on-month bars, food-minus-non-food bars, food against non-food scatter, figures table |
 | Provinces | Where is inflation highest, and where is it heading? | Tile map of Zambia, province detail, level-and-direction quadrant, ranking bars, slope chart, provincial range bars, province-by-month heatmap |
 | Trade | Is Zambia earning more than it spends abroad? | Exports and imports bars with balance line, waterfall of the balance, export cover bars, table |
@@ -56,9 +72,9 @@ Front-end code is plain ES modules with no build step: `web/js/app.js` (routing 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/fetch_assets.py          # Chart.js and IBM Plex fonts (not stored in git)
+python scripts/fetch_assets.py          # Chart.js and IBM Plex Sans fonts (not stored in git)
 
-# 1. Demo data (clearly marked DEMO, synthetic numbers) so everything runs offline
+# 1. Sample data (synthetic numbers, files named DEMO_*) so everything runs offline
 python scripts/make_demo_bulletins.py
 python -m zamdata.ingest "data/raw/*.pdf" -v
 
@@ -70,7 +86,10 @@ uvicorn zamdata.api:app --reload
 pytest -q
 ```
 
-The demo set plants three faults on purpose — a provincial value typed as 85.0,
+The dashboard does not show a banner for sample data, so replace the sample
+files with real bulletins (below) before sharing a deployment publicly.
+
+The sample set plants three faults on purpose — a provincial value typed as 85.0,
 a re-issued bulletin that revises an earlier month, and a month where the trade
 figures don't add up — so you can see the quality checks catch them.
 
@@ -78,7 +97,7 @@ figures don't add up — so you can see the quality checks catch them.
 
 1. Download Monthly Bulletins from zamstats.gov.zm into `data/raw/`
    (or `python -m zamdata.ingest --url <pdf-url>`).
-2. Delete the demo files and database: `rm data/raw/DEMO_* data/zamdata.sqlite`.
+2. Delete the sample files and database: `rm data/raw/DEMO_* data/zamdata.sqlite`.
 3. Run `python -m zamdata.ingest "data/raw/*.pdf" -v` and read the warnings.
 
 The sentence patterns are written for the phrasing ZamStats uses in its
@@ -131,12 +150,12 @@ always come from the database.
 
 ## Deploy
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/HumphreyChimanya/zamdata-explorer)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/HumphreyChimanya/Zamdata-Explorer)
 
 The repository includes a `Dockerfile` and a Render blueprint (`render.yaml`).
 
 1. On [render.com](https://render.com), choose **New > Blueprint** and pick this repository.
-2. Render builds the container. On start it generates the DEMO bulletins, ingests them and serves the dashboard.
+2. Render builds the container. On start it generates the sample bulletins, ingests them and serves the dashboard.
 
 Set `DEMO_DATA=0` and supply real bulletin PDFs in `data/raw/` to run it on real figures.
 Any host that runs a Docker container (Railway, Fly.io, a VPS) works the same way; it listens on `$PORT`.
