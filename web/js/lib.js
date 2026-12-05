@@ -18,16 +18,39 @@ export const INDICATOR_LABEL = {
 
 // ---- data ----------------------------------------------------------------------
 const cache = new Map();
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// Hosts on free plans sleep when idle. While the server starts, requests fail or return an
+// HTML holding page instead of JSON, so reads are retried for about a minute.
+const RETRY_DELAYS = [1000, 2000, 4000, 6000, 8000, 10000, 12000, 15000];
+let onRetry = null;
+/** Called with the attempt number whenever a read is being retried. */
+export const setRetryListener = fn => { onRetry = fn; };
+
+async function fetchJSON(url, opts, retry) {
+  for (let attempt = 0; ; attempt++) {
+    let err;
+    try {
+      const res = await fetch(url, opts);
+      const isJSON = (res.headers.get("content-type") || "").includes("application/json");
+      if (res.ok && isJSON) return await res.json();
+      const body = isJSON ? await res.json().catch(() => ({})) : {};
+      err = new Error(body.detail?.toString?.() || `${url} returned ${res.status}${isJSON ? "" : " (server not ready)"}`);
+      // 4xx with a JSON body is a real answer (bad claim, unknown indicator): don't retry it
+      if (isJSON && res.status < 500) throw Object.assign(err, { final: true });
+    } catch (e) {
+      if (e.final) throw e;
+      err = err || e; // network error: server asleep or restarting
+    }
+    if (!retry || attempt >= RETRY_DELAYS.length) throw err;
+    onRetry?.(attempt + 1);
+    await wait(RETRY_DELAYS[attempt]);
+  }
+}
+
 export async function getJSON(url, opts) {
   const cacheable = !opts || !opts.method || opts.method === "GET";
   if (cacheable && cache.has(url)) return cache.get(url);
-  const p = fetch(url, opts).then(async res => {
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.detail?.toString?.() || `${url} returned ${res.status}`);
-    }
-    return res.json();
-  });
+  const p = fetchJSON(url, opts, cacheable);
   if (cacheable) { cache.set(url, p); p.catch(() => cache.delete(url)); }
   return p;
 }

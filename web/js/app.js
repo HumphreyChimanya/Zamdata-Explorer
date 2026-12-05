@@ -1,5 +1,5 @@
 // ZamData Explorer: routing, shared filters and page shell.
-import { destroyCharts, el, getJSON, monthShort, plural, setupCharts, svgEl } from "./lib.js";
+import { destroyCharts, el, getJSON, monthShort, plural, setRetryListener, setupCharts, svgEl } from "./lib.js";
 import overview from "./views/overview.js";
 import inflation from "./views/inflation.js";
 import provinces from "./views/provinces.js";
@@ -130,6 +130,12 @@ async function render() {
 async function main() {
   setupCharts();
   await document.fonts?.ready;
+  const content = document.getElementById("content");
+  content.replaceChildren(el("p", { class: "loading" }, "Loading figures"));
+  setRetryListener(() => {
+    const msg = content.querySelector(".loading");
+    if (msg) msg.textContent = "The server is starting up. This can take up to a minute on the first visit";
+  });
   const [meta, periods] = await Promise.all([getJSON("/api/meta"), getJSON("/api/periods")]);
   state.meta = meta;
   state.periods = periods;
@@ -147,5 +153,6 @@ async function main() {
 }
 
 main().catch(err => {
-  document.getElementById("content").replaceChildren(el("div", { class: "notice error" }, `Could not load the data: ${err.message}`));
+  document.getElementById("content").replaceChildren(el("div", { class: "notice error" },
+    `Could not load the data: ${err.message}. Refresh the page to try again.`));
 });
