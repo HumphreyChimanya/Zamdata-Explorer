@@ -3,6 +3,7 @@ services:
   - type: web
     name: zamdata-explorer
     runtime: docker
+    autoDeploy: true      # redeploy on every push to the linked branch
     plan: free
     healthCheckPath: /api/meta
     envVars:
