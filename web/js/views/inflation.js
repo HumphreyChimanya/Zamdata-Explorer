@@ -1,8 +1,8 @@
-import { icon, C, chartPanel, el, figures, fmtPts, getJSON, monthLong, monthShort, qs, source, table } from "../lib.js";
+import { icon, C, chartPanel, cite, el, figures, fmtPts, getJSON, monthLong, monthShort, qs, source, table } from "../lib.js";
 
 const NATIONAL_SERIES = [
   ["cpi_annual", "Annual", C.malachite],
-  ["cpi_food_annual", "Food", C.copper],
+  ["cpi_food_annual", "Food", C.ink2],
   ["cpi_nonfood_annual", "Non-food", C.slate],
 ];
 
@@ -30,7 +30,7 @@ export default async function inflation({ state, params, navigate }) {
   const lo = main.data.reduce((a, b) => (b.value < a.value ? b : a), main.data[0] || {});
   const stats = last ? figures([
     { label: `${national ? "Annual inflation" : state.geo}, ${monthShort(last.period)}`, value: `${last.value.toFixed(1)}%`,
-      sub: national ? "National" : `National ${valueAt(annual, last.period)?.value.toFixed(1) ?? "–"}%` },
+      sub: national ? "National" : `National ${valueAt(annual, last.period)?.value.toFixed(1) ?? "–"}%`, cite: cite(null, last.source) },
     { label: `Change since ${monthShort(first.period)}`, value: fmtPts(last.value - first.value), sub: `${vals.length} months` },
     { label: "Highest in period", value: `${hi.value.toFixed(1)}%`, sub: monthShort(hi.period) },
     { label: "Lowest in period", value: `${lo.value.toFixed(1)}%`, sub: monthShort(lo.period) },
@@ -52,7 +52,8 @@ export default async function inflation({ state, params, navigate }) {
   });
   const datasets = national
     ? NATIONAL_SERIES.filter(([c]) => show.has(c)).map(([c, label, color]) => ({
-        label, data: periods.map(p => valueAt(bySeries[c], p)?.value ?? null), borderColor: color, backgroundColor: color, tension: 0.3 }))
+        label, data: periods.map(p => valueAt(bySeries[c], p)?.value ?? null), borderColor: color, backgroundColor: color, tension: 0.35,
+        borderWidth: c === "cpi_annual" ? 3 : 1.5, order: c === "cpi_annual" ? 0 : 1 }))
     : [{ label: state.geo, data: periods.map(p => valueAt(areaAnnual, p)?.value ?? null), borderColor: C.copper, backgroundColor: C.copper, tension: 0.3, pointRadius: 2 },
        { label: "National", data: periods.map(p => valueAt(annual, p)?.value ?? null), borderColor: C.mist, backgroundColor: C.mist, borderDash: [5, 4], borderWidth: 2, tension: 0.3 }];
   trend.set({ type: "line", data: { labels: periods.map(monthShort), datasets },
@@ -83,7 +84,7 @@ export default async function inflation({ state, params, navigate }) {
   const scatter = chartPanel({ title: "Food against non-food inflation", height: 240, filename: "food_vs_nonfood",
     note: "Each point is a month, darker is more recent. Above the diagonal, food prices rose faster." });
   const axisLo = Math.floor(Math.min(...pairs.flatMap(d => [d.x, d.y]))), axisHi = Math.ceil(Math.max(...pairs.flatMap(d => [d.x, d.y])));
-  const shade = i => { const t = pairs.length > 1 ? i / (pairs.length - 1) : 1; return `rgba(31,95,173,${(0.25 + 0.75 * t).toFixed(2)})`; };
+  const shade = i => { const t = pairs.length > 1 ? i / (pairs.length - 1) : 1; return `rgba(181,86,31,${(0.25 + 0.75 * t).toFixed(2)})`; };
   scatter.set({ type: "scatter", data: { datasets: [
     { label: "Months", data: pairs.map(d => ({ x: d.x, y: d.y })), backgroundColor: pairs.map((_, i) => shade(i)), pointRadius: 5, pointHoverRadius: 7,
       pointLabels: pairs.map((d, i) => (i === 0 || i === pairs.length - 1 ? monthShort(d.p) : "")) },

@@ -151,8 +151,8 @@ export default async function provinces({ state, params, navigate }) {
   const lows = matrix.periods.map((_, i) => Math.min(...matrix.rows.map(r => r.values[i]).filter(v => v != null)));
   const highs = matrix.periods.map((_, i) => Math.max(...matrix.rows.map(r => r.values[i]).filter(v => v != null)));
   spread.set({ data: { labels: matrix.periods.map(monthShort), datasets: [
-    { type: "line", label: "National", data: matrix.national, borderColor: C.malachite, backgroundColor: C.malachite, tension: 0.3, pointRadius: 2, order: 0 },
-    { type: "bar", label: "Provincial range", data: lows.map((lo, i) => [lo, highs[i]]), backgroundColor: "rgba(224,123,36,0.25)",
+    { type: "line", label: "National", data: matrix.national, borderColor: C.ink, backgroundColor: C.ink, tension: 0.3, pointRadius: 2, order: 0 },
+    { type: "bar", label: "Provincial range", data: lows.map((lo, i) => [lo, highs[i]]), backgroundColor: "rgba(181,86,31,0.16)",
       borderColor: C.copper, borderWidth: { top: 2, bottom: 2, left: 0, right: 0 }, borderSkipped: false, borderRadius: 2, barPercentage: 0.55, order: 1 },
   ] }, options: { interaction: { mode: "index", intersect: false },
     plugins: { tooltip: { callbacks: { label: c => c.dataset.type === "bar"

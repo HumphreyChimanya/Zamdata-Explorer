@@ -24,8 +24,8 @@ export default async function trade({ state }) {
   const main = chartPanel({ title: "Exports, imports and balance", note: "K billion per month", height: 320, filename: `trade_${state.from}_${state.to}` });
   main.set({ data: { labels: periods.map(monthShort), datasets: [
     { type: "line", label: "Balance", data: periods.map(p => at(bal, p)?.value ?? null), borderColor: C.copper, backgroundColor: C.copper, tension: 0.3, order: 0, pointRadius: 2 },
-    { type: "bar", label: "Exports", data: periods.map(p => at(ex, p)?.value ?? null), backgroundColor: C.malachite, order: 1, barPercentage: 0.85, categoryPercentage: 0.7 },
-    { type: "bar", label: "Imports", data: periods.map(p => at(im, p)?.value ?? null), backgroundColor: C.mist, order: 1, barPercentage: 0.85, categoryPercentage: 0.7 },
+    { type: "bar", label: "Exports", data: periods.map(p => at(ex, p)?.value ?? null), backgroundColor: C.slate, order: 1, barPercentage: 0.85, categoryPercentage: 0.7 },
+    { type: "bar", label: "Imports", data: periods.map(p => at(im, p)?.value ?? null), backgroundColor: C.verdigris, order: 1, barPercentage: 0.85, categoryPercentage: 0.7 },
   ] }, options: { interaction: { mode: "index", intersect: false }, scales: { x: { grid: { display: false } } },
     plugins: { tooltip: { callbacks: { label: c => ` ${c.dataset.label}: K${c.parsed.y.toFixed(1)} bn` } } } } });
 
@@ -33,7 +33,7 @@ export default async function trade({ state }) {
   let run = 0;
   const steps = periods.map(p => { const v = at(bal, p)?.value ?? 0; const from = run; run = +(run + v).toFixed(1); return { p, v, from, to: run }; });
   const cum = chartPanel({ title: "How the balance adds up", height: 260, filename: "trade_waterfall",
-    note: `Each bar is one month's surplus (green) or deficit (red). The last bar is the total from ${monthShort(periods[0])}.` });
+    note: `Each bar is one month's surplus (grey) or deficit (red). The last bar is the total from ${monthShort(periods[0])}.` });
   cum.set({ type: "bar", data: { labels: [...periods.map(monthShort), "Total"], datasets: [{ label: "Balance",
     data: [...steps.map(s => [s.from, s.to]), [0, run]],
     backgroundColor: [...steps.map(s => (s.v >= 0 ? C.verdigris : C.red)), C.malachite], barPercentage: 0.8, borderRadius: 2 }] },

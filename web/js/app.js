@@ -134,9 +134,9 @@ async function main() {
   state.meta = meta;
   state.periods = periods;
   document.getElementById("status").textContent =
-    meta.latest_period ? `Data to ${monthShort(meta.latest_period)}` : "No data loaded";
+    meta.latest_period ? `Latest bulletin ${monthShort(meta.latest_period)}` : "No bulletins loaded";
   document.getElementById("meta").textContent =
-    `${plural(meta.documents, "bulletin")} · ${plural(meta.observations, "figure")} · v${meta.version}`;
+    `${plural(meta.documents, "bulletin")}, ${plural(meta.observations, "figure")}`;
   if (!periods.length) {
     document.getElementById("content").replaceChildren(el("div", { class: "notice" },
       "No bulletins loaded yet. Run python -m zamdata.ingest \"data/raw/*.pdf\" and refresh."));

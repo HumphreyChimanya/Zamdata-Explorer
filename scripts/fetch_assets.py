@@ -1,4 +1,4 @@
-"""Download third-party front-end assets (Chart.js and IBM Plex fonts) into web/.
+"""Download third-party front-end assets (Chart.js, IBM Plex Sans and Mono) into web/.
 
 They are not committed to git. Run once after cloning:
     python scripts/fetch_assets.py
@@ -25,9 +25,9 @@ ASSETS = [
            for w in (400, 500, 600, 700)},
         "package/LICENSE": "fonts/OFL-LICENSE.txt",
     }),
-    ("@fontsource/ibm-plex-sans-condensed", "5.3.0", {
-        f"package/files/ibm-plex-sans-condensed-latin-{w}-normal.woff2": f"fonts/ibm-plex-sans-condensed-latin-{w}-normal.woff2"
-        for w in (500, 600)
+    ("@fontsource/ibm-plex-mono", "5.2.7", {
+        f"package/files/ibm-plex-mono-latin-{w}-normal.woff2": f"fonts/ibm-plex-mono-latin-{w}-normal.woff2"
+        for w in (400, 500)
     }),
 ]
 

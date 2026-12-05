@@ -90,7 +90,7 @@ export default async function check() {
         el("h2", {}, "Check a number before you share it"),
         el("p", {}, "Paste a statistic from a post, a speech or a news story. It is compared with the published figure for that month and area."),
         form,
-        el("div", { class: "examples", "aria-label": "Examples" }, el("span", {}, "Try:"),
+        el("div", { class: "examples", "aria-label": "Examples" }, el("span", {}, "Try"),
           EXAMPLES.map(x => el("button", { type: "button", class: "example", onclick: () => { input.value = x; form.requestSubmit(); } }, x)))),
       result),
     el("section", { class: "panel how" },

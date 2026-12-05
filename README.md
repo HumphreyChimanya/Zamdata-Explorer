@@ -35,27 +35,30 @@ inflation (10 provinces); exports, imports, trade balance.
 ## The dashboard
 
 Eight pages, with period and area filters kept in the web address so any view can be bookmarked or shared.
-Every chart can be downloaded as a PNG (the download icon on each card) and every table as CSV.
+Every chart can be downloaded as a PNG (the download button on each card) and every table as CSV.
 
 ### Look and layout
 
-- **Navy sidebar** with the page list and a status line showing the latest month loaded,
-  the number of bulletins and figures, and a link to the API reference. On narrow screens
-  it becomes a scrolling top bar.
-- **White page header** with the page title, the selected period and the filters (From, To, Area).
-- **Card layout** on a light grey background: KPI cards, chart cards and table cards with
-  consistent headers and quiet bordered buttons (Details, Download CSV, Download JSON).
-- **One palette across all charts:** blue for the main series, copper for the second,
-  slate grey for the third, teal for positive values and red for negative ones. Change badges
-  are green when a move is good (lower inflation, larger surplus) and red when it is bad.
-- **IBM Plex Sans** throughout, with tabular figures so numbers line up in tables.
+The design takes its cue from a printed statistical bulletin: grey paper, tabular
+figures and page references, with copper (for the Copperbelt) as the only accent colour.
 
-The palette is defined once in two places: CSS variables at the top of `web/style.css`
-and the `C` object in `web/js/lib.js` (used by the charts).
+- **Quiet chrome.** A light grey sidebar and white cards with hairline borders. Copper
+  marks only the selected page, the headline figure and the series that matters in each chart.
+- **Charts lead with one series.** The series that matters, such as annual inflation or the
+  trade balance, is drawn in copper. Everything else is a neutral grey, and red only marks a
+  deficit or a rejected value. The province map uses a single copper ramp.
+- **Stat cards are numbers.** A label, the figure, and its change against the previous month.
+- **Page citations.** Key figures carry a small mono tag such as `p. 1`, and hovering it shows
+  the bulletin file name. Every number on the dashboard traces back to a page.
+- **IBM Plex Sans** for the interface and **IBM Plex Mono** for figures on chart axes, citations,
+  file names and the API line. Both are bundled, with tabular figures throughout.
+
+Colours live in two places: CSS variables at the top of `web/style.css` and the `C` object
+in `web/js/lib.js`, which the charts use.
 
 | Page | What it answers | Charts |
 |---|---|---|
-| Overview | What did the latest bulletin say? | Summary card with the headline rate, four KPI cards with sparklines and change badges, twelve-month line chart, province tile map, trade balance bars, data checks |
+| Overview | What did the latest bulletin say? | Headline rate with its source page, four stat cards, twelve-month inflation chart, province tile map, trade balance bars, data checks |
 | Inflation | How have prices moved, nationally or in one province? | Multi-series line (toggle annual, food, non-food), province against national, month-on-month bars, food-minus-non-food bars, food against non-food scatter, figures table |
 | Provinces | Where is inflation highest, and where is it heading? | Tile map of Zambia, province detail, level-and-direction quadrant, ranking bars, slope chart, provincial range bars, province-by-month heatmap |
 | Trade | Is Zambia earning more than it spends abroad? | Exports and imports bars with balance line, waterfall of the balance, export cover bars, table |
@@ -72,7 +75,7 @@ Front-end code is plain ES modules with no build step: `web/js/app.js` (routing 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/fetch_assets.py          # Chart.js and IBM Plex Sans fonts (not stored in git)
+python scripts/fetch_assets.py          # Chart.js, IBM Plex Sans and Mono (not stored in git)
 
 # 1. Sample data (synthetic numbers, files named DEMO_*) so everything runs offline
 python scripts/make_demo_bulletins.py

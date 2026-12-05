@@ -1,13 +1,15 @@
 // Shared helpers: fetching, DOM building, formatting, charts.
 
-// Chart palette. Keys are semantic roles used by the views:
-// malachite = primary series, copper = secondary/alert, slate = tertiary,
-// verdigris = positive, red = negative, amber = caution, mist = reference lines.
+// Chart palette. Charts are neutral greys with one copper series that leads.
+// accent = the series or bar that matters, ink2/slate/verdigris = neutral steps,
+// mist = reference lines, red/amber = rejected and flagged.
 export const C = {
-  ink: "#0F172A", ink2: "#475569", ink3: "#64748B", rule: "#EEF2F6",
-  malachite: "#1F5FAD", verdigris: "#14917A", copper: "#E07B24", slate: "#7C8BA1",
-  mist: "#B6C2D2", red: "#D14343", amber: "#C68A0A",
+  ink: "#171717", ink2: "#525252", ink3: "#737373", rule: "#EFEFED",
+  accent: "#B5561F", malachite: "#B5561F", copper: "#B5561F",
+  slate: "#A3A3A3", verdigris: "#D4D4D2", mist: "#BDBDBA",
+  red: "#C2412D", amber: "#C8960C",
 };
+export const MONO = '"Plex Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
 
 export const INDICATOR_LABEL = {
   cpi_annual: "Annual inflation", cpi_food_annual: "Food inflation", cpi_nonfood_annual: "Non-food inflation",
@@ -88,13 +90,13 @@ export function changeCell(diff, { goodWhenUp = false, unit = "pts" } = {}) {
   const d = +diff.toFixed(1);
   if (d === 0) return el("span", { class: "flat" }, "No change");
   const good = goodWhenUp ? d > 0 : d < 0;
-  return el("span", { class: good ? "good" : "bad" }, `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} ${unit}`);
+  return el("span", { class: good ? "good" : "bad" }, `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} ${unit}`);
 }
 
 // Sequential copper scale for "higher is worse" values (inflation).
-const SCALE = ["#FDF1E6", "#FAD7B5", "#F4B27A", "#E88B45", "#C96A22", "#984C14"];
+const SCALE = ["#F8EDE5", "#F0D3BF", "#E2AD8B", "#CF8458", "#B5561F", "#86390F"];
 export function heatColor(v, min, max) {
-  if (v == null) return { bg: "#F1F4F8", fg: C.ink3 };
+  if (v == null) return { bg: "#F2F2F0", fg: C.ink3 };
   const t = max === min ? 0.5 : (v - min) / (max - min);
   const i = Math.min(SCALE.length - 1, Math.max(0, Math.floor(t * SCALE.length)));
   return { bg: SCALE[i], fg: i >= 3 ? "#fff" : C.ink };
@@ -112,9 +114,13 @@ export function setupCharts() {
   d.borderColor = C.rule;
   d.scale.grid.color = C.rule;
   d.scale.border.display = false;
-  d.scale.ticks.padding = 6;
+  d.scale.ticks.padding = 8;
+  d.scale.ticks.font = { family: MONO, size: 11 };
+  // Numbers in mono, names and months in the interface face
+  Chart.defaults.scales.category.ticks.font = { family: d.font.family, size: 12 };
   d.maintainAspectRatio = false;
   d.animation.duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400;
+  d.animation.easing = "easeOutQuart";
   d.plugins.legend.align = "end";
   d.plugins.legend.labels.usePointStyle = true;
   d.plugins.legend.labels.pointStyle = "circle";
@@ -122,13 +128,16 @@ export function setupCharts() {
   d.plugins.legend.labels.boxHeight = 7;
   d.plugins.legend.labels.padding = 16;
   d.plugins.legend.labels.color = C.ink2;
-  d.plugins.tooltip.backgroundColor = "#0B1F33";
+  d.plugins.tooltip.backgroundColor = C.ink;
+  d.plugins.tooltip.bodyFont = { family: MONO, size: 12 };
+  d.plugins.tooltip.footerFont = { family: MONO, size: 11, weight: "400" };
+  d.plugins.tooltip.footerColor = "#BDBDBA";
   d.plugins.tooltip.padding = 12;
   d.plugins.tooltip.cornerRadius = 8;
   d.plugins.tooltip.boxPadding = 4;
   d.plugins.tooltip.usePointStyle = true;
-  d.plugins.tooltip.titleFont = { weight: "600" };
-  d.elements.line.borderWidth = 2.5;
+  d.plugins.tooltip.titleFont = { weight: "500" };
+  d.elements.line.borderWidth = 2;
   d.elements.line.borderCapStyle = "round";
   d.elements.point.radius = 0;
   d.elements.point.hoverRadius = 5;
@@ -140,7 +149,7 @@ export function setupCharts() {
       if (!ds.pointLabels || !chart.isDatasetVisible(i)) return;
       const meta = chart.getDatasetMeta(i);
       ctx.save();
-      ctx.font = `500 11px ${d.font.family}`;
+      ctx.font = `500 11px ${ds.pointLabelFont === "mono" ? MONO : d.font.family}`;
       ctx.fillStyle = ds.pointLabelColor || C.ink2;
       ctx.textBaseline = "middle";
       meta.data.forEach((pt, j) => {
@@ -212,10 +221,17 @@ export function downloadText(text, filename, type = "text/csv") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Compact stat row: [{label, value, sub}] */
+/** Page citation, the product's signature: "Nov 2026 · p. 1". Full file name on hover. */
+export function cite(period, src) {
+  if (!src) return null;
+  return el("span", { class: "cite", title: `${src.document}, page ${src.page}` }, `${period ? monthShort(period) + " · " : ""}p. ${src.page}`);
+}
+
+/** Compact stat row: [{label, value, sub, cite}] */
 export function figures(items) {
   return el("div", { class: "figures" }, items.map(i =>
-    el("div", { class: "fig" }, el("span", { class: "fig-label" }, i.label), el("b", {}, i.value), i.sub ? el("span", { class: "fig-sub" }, i.sub) : null)));
+    el("div", { class: "fig" }, el("span", { class: "fig-label" }, i.label), el("b", {}, i.value),
+      i.sub || i.cite ? el("span", { class: "fig-sub" }, i.sub || null, i.cite || null) : null)));
 }
 
 export function table({ columns, rows, empty = "No figures for this selection.", className = "" }) {
